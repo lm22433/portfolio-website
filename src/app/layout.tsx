@@ -24,8 +24,9 @@ const jetBrainsMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Portfolio | Harry Greentree",
-  description: "Personal portfolio showcasing my projects and skills",
+  title: "Harry Greentree | Graduate Software Engineer",
+  description:
+    "Harry Greentree, Graduate Software Engineer @ Graphcore",
 };
 
 export default function RootLayout({
