@@ -1,0 +1,136 @@
+/* Project dialog transitions, boot/reveal/progress motion, reduced motion.
+   Imported by globals.css (uses its tokens). */
+
+/* ---------- Project dialog ---------- */
+.project-dialog {
+  width: min(100% - 2 * var(--gutter), 60rem);
+  max-width: none;
+  max-height: min(100dvh - 2 * var(--gutter), 56rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  overflow: visible;
+  opacity: 0;
+  translate: 0 0.75rem;
+  scale: 0.98;
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    translate var(--dur-base) var(--ease-out),
+    scale var(--dur-base) var(--ease-out),
+    overlay var(--dur-base) allow-discrete,
+    display var(--dur-base) allow-discrete;
+}
+
+.project-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+
+@starting-style {
+  .project-dialog[open] {
+    opacity: 0;
+    translate: 0 0.75rem;
+    scale: 0.98;
+  }
+}
+
+.project-dialog::backdrop {
+  background: rgb(24 25 38 / 0.78);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition:
+    opacity var(--dur-base),
+    overlay var(--dur-base) allow-discrete,
+    display var(--dur-base) allow-discrete;
+}
+
+.project-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .project-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* ---------- Motion ---------- */
+@keyframes boot {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.scroll-progress {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .boot {
+    animation: boot var(--dur-slow) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  .fade-in {
+    animation: fade 160ms ease-out both;
+  }
+
+  @supports (animation-timeline: view()) {
+    /* screen only: print / full-page captures never see pre-entry state */
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+
+    .scroll-progress {
+      animation: grow linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* Reduced motion: stop everything (keep last) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override everything */
+    animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override everything */
+    animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override everything */
+    transition-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override everything */
+    scroll-behavior: auto !important;
+  }
+}

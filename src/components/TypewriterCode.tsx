@@ -1,8 +1,10 @@
 "use client";
 
-import React from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { cn } from "@/utils/cn";
 
-type Token = {
+export type Token = {
   text: string;
   className?: string;
 };
@@ -17,6 +19,25 @@ export interface TypewriterCodeProps {
   className?: string;
 }
 
+function renderTokens(tokens: Token[], shown: number) {
+  let offset = 0;
+  return tokens.map((t) => {
+    const start = offset;
+    offset += t.text.length;
+    const n = Math.max(0, Math.min(t.text.length, shown - start));
+    if (n === 0) return null;
+    return (
+      <span key={start} className={t.className || "text-foreground"}>
+        {t.text.slice(0, n)}
+      </span>
+    );
+  });
+}
+
+/**
+ * Types code token by token. A hidden "sizer" copy of the finished code
+ * reserves the final size from first paint, so typing never shifts layout.
+ */
 export default function TypewriterCode({
   tokens,
   typingSpeed = 24,
@@ -24,132 +45,63 @@ export default function TypewriterCode({
   pauseAtEnd = 1200,
   loop = false,
   caret = true,
-  className = "",
+  className,
 }: TypewriterCodeProps) {
-  const [tokenIndex, setTokenIndex] = React.useState(0);
-  const [charIndex, setCharIndex] = React.useState(0);
-  const [started, setStarted] = React.useState(false);
-  const [done, setDone] = React.useState(false);
+  const full = tokens.map((t) => t.text).join("");
+  const total = full.length;
+  const reduce = usePrefersReducedMotion();
+  const [count, setCount] = useState(0);
+  const [inView, setInView] = useState(false);
+  const ref = useRef<HTMLPreElement>(null);
 
-  const tokenRef = React.useRef(0);
-  const charRef = React.useRef(0);
-  const intervalRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
-  const resetTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
-    null,
+  // Only animate while the editor is on screen.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) =>
+      setInView(entry.isIntersecting),
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (reduce || !inView) return;
+    let delay = Math.max(typingSpeed, 8);
+    let next = count + 1;
+    if (count === 0) delay = startDelay;
+    if (count >= total) {
+      if (!loop) return;
+      delay = pauseAtEnd;
+      next = 0;
+    }
+    const t = globalThis.setTimeout(() => setCount(next), delay);
+    return () => globalThis.clearTimeout(t);
+  }, [count, inView, reduce, total, typingSpeed, startDelay, pauseAtEnd, loop]);
+
+  const shown = reduce ? total : count;
+  const done = shown >= total;
+  const caretClass = cn(
+    "code-cursor",
+    !reduce && (done || shown === 0) && "code-cursor-blink",
   );
 
-  const totalTokens = tokens.length;
-
-  // Start delay
-  React.useEffect(() => {
-    if (started) return;
-    const t = globalThis.setTimeout(() => setStarted(true), startDelay);
-    return () => globalThis.clearTimeout(t);
-  }, [started, startDelay]);
-
-  // Keep refs in sync when state changes externally
-  React.useEffect(() => {
-    tokenRef.current = tokenIndex;
-  }, [tokenIndex]);
-  React.useEffect(() => {
-    charRef.current = charIndex;
-  }, [charIndex]);
-
-  // Typing loop
-  React.useEffect(() => {
-    if (!started || done || totalTokens === 0) return;
-
-    const tick = () => {
-      const idx = tokenRef.current;
-      const current = tokens[idx];
-      if (!current) return;
-
-      const len = current.text.length;
-      if (charRef.current < len) {
-        charRef.current += 1;
-        setCharIndex(charRef.current);
-        return;
-      }
-
-      // Move to next token
-      const nextIndex = idx + 1;
-      if (nextIndex >= totalTokens) {
-        setDone(true);
-        if (loop) {
-          // reset after pause
-          resetTimerRef.current = globalThis.setTimeout(() => {
-            tokenRef.current = 0;
-            charRef.current = 0;
-            setTokenIndex(0);
-            setCharIndex(0);
-            setDone(false);
-          }, pauseAtEnd);
-        }
-        // stop interval
-        if (intervalRef.current) {
-          globalThis.clearInterval(intervalRef.current);
-          intervalRef.current = null;
-        }
-        return;
-      }
-
-      tokenRef.current = nextIndex;
-      charRef.current = 0;
-      setTokenIndex(nextIndex);
-      setCharIndex(0);
-    };
-
-    intervalRef.current = globalThis.setInterval(
-      tick,
-      Math.max(typingSpeed, 8),
-    );
-
-    return () => {
-      if (intervalRef.current) globalThis.clearInterval(intervalRef.current);
-      if (resetTimerRef.current) globalThis.clearTimeout(resetTimerRef.current);
-    };
-  }, [started, done, totalTokens, tokens, typingSpeed, loop, pauseAtEnd]);
-
-  const renderSpans = () => {
-    const spans: React.ReactNode[] = [];
-    for (let i = 0; i < tokenIndex; i++) {
-      const t = tokens[i];
-      if (!t) continue;
-      spans.push(
-        <span key={`t-${i}`} className={t.className || "text-foreground"}>
-          {t.text}
-        </span>,
-      );
-    }
-    // current token partial
-    const current = tokens[tokenIndex];
-    if (current) {
-      const partial = current.text.slice(0, charIndex);
-      spans.push(
-        <span
-          key={`t-${tokenIndex}`}
-          className={current.className || "text-foreground"}
-        >
-          {partial}
-        </span>,
-      );
-    }
-    return spans;
-  };
-
-  // Show caret once typing has started. We'll control blinking via CSS
-  // so it can be solid while typing and blink after typing is finished.
-  const showCaret = caret && started;
-
   return (
-    <div className={`whitespace-pre font-mono ${className}`}>
-      {renderSpans()}
-      {showCaret && (
-        <span
-          aria-hidden
-          className={done ? "code-cursor code-cursor-blink" : "code-cursor"}
-        />
-      )}
-    </div>
+    <pre
+      ref={ref}
+      data-typed={done ? "done" : "typing"}
+      className={cn("relative grid font-mono whitespace-pre", className)}
+    >
+      {/* One text node per token (same tokenisation as the visible code). */}
+      <span className="sr-only">{tokens.map((t) => t.text)}</span>
+      <span aria-hidden="true" className="invisible [grid-area:1/1]">
+        {renderTokens(tokens, total)}
+        {caret && <span className="code-cursor" />}
+      </span>
+      <span aria-hidden="true" className="[grid-area:1/1]">
+        {renderTokens(tokens, shown)}
+        {caret && <span className={caretClass} />}
+      </span>
+    </pre>
   );
 }

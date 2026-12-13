@@ -1,0 +1,100 @@
+/* Window primitive (editor + terminal chrome).
+   Imported by globals.css (uses its tokens). */
+
+@layer components {
+  /* ---------- Window primitive (editor + terminal) ---------- */
+  .window {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--ctp-base);
+    border: 1px solid var(--ctp-surface1);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-window);
+    overflow: hidden;
+    transition: border-color var(--dur-fast) ease;
+  }
+
+  .window-header {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-s);
+    min-height: 2.5rem;
+    padding-inline: var(--space-s);
+    background: var(--ctp-mantle);
+    border-bottom: 1px solid var(--ctp-surface1);
+  }
+
+  .window-dots {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  .window-dots > span {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 9999px;
+  }
+
+  .window-dots > span:nth-child(1) {
+    background: var(--color-pink);
+  }
+
+  .window-dots > span:nth-child(2) {
+    background: var(--color-yellow);
+  }
+
+  .window-dots > span:nth-child(3) {
+    background: var(--color-green);
+  }
+
+  /* Filename rendered as an active editor tab, merging into the body */
+  .window-tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    margin-bottom: -1px;
+    padding-inline: var(--space-s);
+    background: var(--ctp-base);
+    border-inline: 1px solid var(--ctp-surface1);
+    color: var(--ctp-subtext0);
+    font-size: var(--text-step--1);
+    line-height: 1.2;
+  }
+
+  .window-tab > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .window-tab::before {
+    content: "";
+    position: absolute;
+    inset: -1px -1px auto;
+    height: 2px;
+    background: var(--tab-accent, var(--accent));
+  }
+
+  .window-body {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-m);
+    font-size: var(--text-step--1);
+    line-height: 1.65;
+  }
+
+  .window--terminal .window-tab,
+  .window--terminal .window-body {
+    background: var(--ctp-crust);
+  }
+
+  .window--terminal .window-body {
+    color: var(--color-green);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

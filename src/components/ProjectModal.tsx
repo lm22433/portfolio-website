@@ -1,213 +1,212 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
-import type { Project, ProjectMedia } from "../types";
+import { ExternalLink, GithubIcon, X } from "lucide-react";
+import { type RefObject, useEffect, useRef } from "react";
+import type { Project } from "@/types";
 import IDEWindow from "./IDEWindow";
+import MediaCarousel, { MediaSlide, stage } from "./MediaCarousel";
 
 interface ProjectModalProps {
   isOpen: boolean;
   onClose: () => void;
   project: Project | null;
+  returnFocusTo?: RefObject<HTMLElement | null>;
 }
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])';
+
+function FallbackMedia({ title }: Readonly<{ title: string }>) {
+  return (
+    <div className="relative flex min-h-56 flex-col justify-between gap-(--space-m) overflow-hidden rounded-md border border-surface1 bg-crust p-(--space-m)">
+      <div className="bg-gridlines absolute inset-0 opacity-50" />
+      <div className="relative">
+        <p className="mb-(--space-2xs) text-step--1 text-blue">
+          preview.unavailable
+        </p>
+        <h3 className="text-step-3 font-bold text-accent">{title}</h3>
+      </div>
+      <p className="relative max-w-xl text-step--1 text-subtext0">
+        This project does not have a live visual asset in the repository yet, so
+        the case study focuses on the implementation notes and technical context
+        below.
+      </p>
+    </div>
+  );
+}
+
+const action =
+  "inline-flex min-h-(--tap) items-center gap-1.5 rounded-md px-(--space-m) text-step--1 font-bold transition-colors duration-(--dur-fast) active:translate-y-px";
 
 export default function ProjectModal({
   isOpen,
   onClose,
   project,
+  returnFocusTo,
 }: Readonly<ProjectModalProps>) {
-  const [visible, setVisible] = useState(false);
-  const [index, setIndex] = useState(0);
-  const media = useMemo(() => project?.media ?? [], [project]);
+  const ref = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
-  const renderMedia = (item: ProjectMedia, altFallback: string) => {
-    if (!item) return null;
-    if (item.type === "video") {
-      return (
-        <video
-          className="w-full h-auto max-h-72 sm:max-h-96 bg-black"
-          controls
-          playsInline
-        >
-          <source src={item.src} />
-          <track
-            kind="captions"
-            srcLang="en"
-            label="English captions"
-            src={item.captions}
-          />
-          Your browser does not support the video tag.
-        </video>
-      );
+  // React state drives the native dialog (top layer, inert page, Esc).
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (isOpen && !dialog.open) {
+      dialog.showModal();
+      closeRef.current?.focus();
     }
-    return (
-      <div className="w-full h-auto">
-        <Image
-          src={item.src}
-          alt={item.alt || altFallback}
-          width={1600}
-          height={900}
-          className="w-full h-auto object-cover max-h-72 sm:max-h-96"
-        />
-      </div>
+    if (!isOpen && dialog.open) {
+      dialog.close();
+      returnFocusTo?.current?.focus();
+    }
+  }, [isOpen, returnFocusTo]);
+
+  // Keep Tab cycling inside the dialog instead of escaping to browser UI.
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDialogElement>) => {
+    if (e.key !== "Tab" || !ref.current) return;
+    const items = [
+      ...ref.current.querySelectorAll<HTMLElement>(FOCUSABLE),
+    ].filter(
+      (el) => !el.matches('[tabindex="-1"]') && el.getClientRects().length > 0,
     );
+    const first = items[0];
+    const last = items.at(-1);
+    if (!first || !last) return;
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
   };
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (media.length > 0) {
-        if (e.key === "ArrowRight") setIndex((i) => (i + 1) % media.length);
-        if (e.key === "ArrowLeft")
-          setIndex((i) => (i - 1 + media.length) % media.length);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    requestAnimationFrame(() => setVisible(true));
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [isOpen, onClose, media.length]);
+  if (!project) return null;
+  const media = project.media;
 
-  useEffect(() => {
-    if (isOpen) setIndex(0);
-  }, [isOpen]);
-
-  if (!isOpen || !project) return null;
-
-  return createPortal(
-    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true">
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby="project-modal-title"
+      className="project-dialog"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClose={() => isOpen && onClose()}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      onKeyDown={onKeyDown}
+    >
       <button
         type="button"
-        className={`absolute inset-0 bg-black/60 transition-opacity duration-200 ${
-          visible ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
+        className="sr-only"
+        tabIndex={-1}
         onClick={onClose}
         aria-label="Close modal"
       />
-
-      <div className="absolute inset-0 flex items-center justify-center p-4 sm:p-6 overflow-y-auto pointer-events-none">
-        <div
-          className={`pointer-events-auto w-full max-w-2xl lg:max-w-4xl transition-all duration-200 ${
-            visible
-              ? "opacity-100 scale-100 translate-y-0"
-              : "opacity-0 scale-95 translate-y-4"
-          }`}
-        >
-          <IDEWindow
-            title={project.title}
-            showDots
-            className="max-h-[80vh] flex flex-col"
+      <IDEWindow
+        title={project.title}
+        accent="var(--color-purple)"
+        className="max-h-full min-h-0 flex-1"
+      >
+        <div className="flex items-start justify-between gap-(--space-s) border-b border-surface1 p-(--space-m)">
+          <div className="min-w-0">
+            <p className="mb-(--space-3xs) text-step--2 tracking-wider text-overlay2 uppercase">
+              Project
+            </p>
+            <h2
+              id="project-modal-title"
+              className="text-step-2 font-bold text-accent"
+            >
+              {project.title}
+            </h2>
+          </div>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            className="grid size-(--tap) shrink-0 cursor-pointer place-items-center rounded-md border border-surface2 text-subtext1 transition-colors duration-(--dur-fast) hover:bg-surface0 hover:text-foreground"
+            aria-label="Close project details"
           >
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
-              {media.length > 0 ? (
-                <div className="relative rounded-lg overflow-hidden border border-white/10">
-                  <div key={media[index]?.src} className="w-full h-auto">
-                    {renderMedia(media[index], project.title)}
-                  </div>
-
-                  {media.length > 1 && (
-                    <>
-                      <button
-                        type="button"
-                        aria-label="Previous"
-                        className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/40 hover:bg-black/60 text-white p-2 border border-white/20"
-                        onClick={() =>
-                          setIndex((i) => (i - 1 + media.length) % media.length)
-                        }
-                      >
-                        ‹
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Next"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/40 hover:bg-black/60 text-white p-2 border border-white/20"
-                        onClick={() => setIndex((i) => (i + 1) % media.length)}
-                      >
-                        ›
-                      </button>
-
-                      <div className="absolute bottom-2 left-0 right-0 flex items-center justify-center gap-2">
-                        {media.map((m, i) => (
-                          <button
-                            key={m.src}
-                            type="button"
-                            aria-label={`Go to slide ${i + 1}`}
-                            className={`h-2 w-2 rounded-full border border-white/30 ${i === index ? "bg-white/90" : "bg-white/20"}`}
-                            onClick={() => setIndex(i)}
-                          />
-                        ))}
-                      </div>
-                    </>
-                  )}
-                </div>
-              ) : (
-                project.previewImage && (
-                  <div className="rounded-lg overflow-hidden border border-white/10">
-                    {renderMedia(project.previewImage, project.title)}
-                  </div>
-                )
-              )}
-
-              <div>
-                <h3 className="text-lg sm:text-xl font-semibold text-white mb-2">
-                  Description
-                </h3>
-                <p className="text-sm sm:text-base text-white/80 leading-relaxed">
-                  {project.description}
-                </p>
-              </div>
-
-              {project.tags && project.tags.length > 0 && (
-                <div>
-                  <h3 className="text-lg sm:text-xl font-semibold text-white mb-2">
-                    Technologies
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {project.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="inline-block px-3 py-1 text-xs sm:text-sm rounded-full bg-white/10 text-white/80 border border-white/20"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="flex flex-wrap gap-3 pt-2">
-                {project.github && (
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-2 text-sm sm:text-base rounded-md bg-white/20 hover:bg-white/30 text-white transition-colors border border-white/20"
-                  >
-                    GitHub
-                  </a>
-                )}
-                {project.demo && (
-                  <a
-                    href={project.demo}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-2 text-sm sm:text-base rounded-md bg-white/20 hover:bg-white/30 text-white transition-colors border border-white/20"
-                  >
-                    Demo
-                  </a>
-                )}
-              </div>
-            </div>
-          </IDEWindow>
+            <X className="size-5" aria-hidden="true" />
+          </button>
         </div>
-      </div>
-    </div>,
-    document.body,
+
+        <div className="min-h-0 flex-1 space-y-(--space-m) overflow-y-auto overscroll-contain p-(--space-m) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring) focus-visible:outline-solid">
+          {media.length > 0 ? (
+            <MediaCarousel
+              key={`${project.title}-${isOpen}`}
+              media={media}
+              title={project.title}
+            />
+          ) : project.previewImage ? (
+            <div className={stage}>
+              <MediaSlide
+                item={project.previewImage}
+                altFallback={project.title}
+              />
+            </div>
+          ) : (
+            <FallbackMedia title={project.title} />
+          )}
+
+          <div>
+            <h3 className="mb-(--space-2xs) text-step-1 font-bold text-foreground">
+              Description
+            </h3>
+            <p className="max-w-[72ch] text-step-0 text-subtext1">
+              {project.description}
+            </p>
+          </div>
+
+          {project.tags && project.tags.length > 0 && (
+            <div>
+              <h3 className="mb-(--space-2xs) text-step-1 font-bold text-foreground">
+                Technologies
+              </h3>
+              <ul className="flex flex-wrap gap-(--space-2xs)">
+                {project.tags.map((tag) => (
+                  <li
+                    key={tag}
+                    className="rounded-sm border border-surface1 bg-crust px-2.5 py-1 text-step--1 text-blue"
+                  >
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        {(project.github || project.demo) && (
+          <div className="flex flex-wrap gap-(--space-xs) border-t border-surface1 bg-mantle p-(--space-s)">
+            {project.github && (
+              <a
+                href={project.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${action} border border-green/70 text-green hover:bg-green hover:text-crust`}
+              >
+                <GithubIcon className="size-4" aria-hidden="true" />
+                GitHub
+              </a>
+            )}
+            {project.demo && (
+              <a
+                href={project.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${action} border border-purple bg-purple text-crust hover:bg-purple/85`}
+              >
+                <ExternalLink className="size-4" aria-hidden="true" />
+                Demo
+              </a>
+            )}
+          </div>
+        )}
+      </IDEWindow>
+    </dialog>
   );
 }

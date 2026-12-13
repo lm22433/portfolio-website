@@ -1,142 +1,200 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { cn } from "@/utils/cn";
 import { openCV } from "@/utils/openCV";
+
+const navLinks = [
+  { name: "Home", href: "#home" },
+  { name: "About", href: "#about" },
+  { name: "Projects", href: "#projects" },
+  { name: "Contact", href: "#contact" },
+];
+
+function TagLabel({ name }: Readonly<{ name: string }>) {
+  return (
+    <>
+      <span className="text-text-muted">{"<"}</span>
+      <span className="mx-1">{name}</span>
+      <span className="text-text-muted">{" />"}</span>
+    </>
+  );
+}
+
+const desktopItem =
+  "relative inline-flex min-h-(--tap) cursor-pointer items-center whitespace-nowrap rounded-md px-(--space-xs) text-step--1 text-accent-secondary transition-colors duration-(--dur-fast) hover:bg-surface0/60 hover:text-accent aria-[current]:text-accent after:absolute after:inset-x-(--space-xs) after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-accent after:opacity-0 after:transition-opacity aria-[current]:after:opacity-100";
+
+const mobileItem =
+  "flex min-h-12 w-full cursor-pointer items-center rounded-md px-(--space-s) text-left text-step-0 text-accent-secondary transition-colors duration-(--dur-fast) hover:bg-surface0 hover:text-accent aria-[current]:bg-surface0/60 aria-[current]:text-accent";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState("home");
+  const headerRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
+  // Border once the page scrolls (passive, only re-render on change).
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(globalThis.scrollY > 20);
-    };
-
-    globalThis.addEventListener("scroll", handleScroll);
-    return () => globalThis.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(globalThis.scrollY > 8);
+    onScroll();
+    globalThis.addEventListener("scroll", onScroll, { passive: true });
+    return () => globalThis.removeEventListener("scroll", onScroll);
   }, []);
 
-  const navLinks = [
-    { name: "Home", href: "#home" },
-    { name: "About", href: "#about" },
-    { name: "Projects", href: "#projects" },
-    { name: "Contact", href: "#contact" },
-  ];
+  // Active section indicator.
+  useEffect(() => {
+    const sections = navLinks
+      .map((l) => document.querySelector(l.href))
+      .filter((el): el is Element => el !== null);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    for (const s of sections) observer.observe(s);
+    return () => observer.disconnect();
+  }, []);
 
-  const handleNavClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    href: string,
-  ) => {
-    e.preventDefault();
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-      setIsOpen(false);
-    }
-  };
+  // Esc / outside click / desktop resize close the mobile menu.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (!headerRef.current?.contains(e.target as Node)) setIsOpen(false);
+    };
+    // Any in-page link click (menu rows, logo) closes the menu.
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element).closest?.('a[href^="#"]')) setIsOpen(false);
+    };
+    const mql = globalThis.matchMedia("(min-width: 64rem)");
+    const onResize = () => mql.matches && setIsOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("click", onClick);
+    mql.addEventListener("change", onResize);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("click", onClick);
+      mql.removeEventListener("change", onResize);
+    };
+  }, [isOpen]);
 
   const handleDownloadCV = () => {
     openCV();
     setIsOpen(false);
   };
+  const current = (href: string) =>
+    active === href.slice(1) ? ("location" as const) : undefined;
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b ${
-        scrolled
-          ? "bg-background/95 backdrop-blur-lg border-border"
-          : "bg-background/80 border-transparent"
-      }`}
+    <header
+      ref={headerRef}
+      className={cn(
+        "fixed inset-x-0 top-0 z-40 h-(--nav-h) border-b bg-mantle/85 backdrop-blur-md transition-colors duration-(--dur-base)",
+        scrolled || isOpen ? "border-surface1" : "border-transparent",
+      )}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-14 sm:h-16 md:h-20">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              const el = document.querySelector("#home");
-              if (el) el.scrollIntoView({ behavior: "smooth" });
-              setIsOpen(false);
-            }}
-            className="text-xl sm:text-2xl font-bold text-accent hover:opacity-80 transition-opacity tracking-tight flex items-center gap-1 sm:gap-2"
-          >
-            <span className="code-bracket">{"<"}</span>
-            <span className="code-keyword">Harry Greentree</span>
-            <span className="code-bracket">{" />"}</span>
-          </button>
+      <nav
+        aria-label="Primary"
+        className="container-x flex h-full items-center justify-between gap-(--space-s)"
+      >
+        <a
+          href="#home"
+          className="inline-flex min-h-(--tap) min-w-0 items-center gap-1 rounded-md text-step-1 font-bold whitespace-nowrap text-accent transition-opacity hover:opacity-80"
+        >
+          <span className="code-bracket">{"<"}</span>
+          <span className="code-keyword">Harry Greentree</span>
+          <span className="code-bracket">{" />"}</span>
+        </a>
 
-          <div className="hidden md:flex items-center space-x-3 lg:space-x-6 xl:space-x-8">
-            {navLinks.map((link) => (
+        <ul className="hidden items-center gap-(--space-3xs) lg:flex">
+          {navLinks.map((link) => (
+            <li key={link.name}>
               <a
-                key={link.name}
                 href={link.href}
-                onClick={(e) => handleNavClick(e, link.href)}
-                className="text-sm lg:text-base text-accent-secondary hover:text-accent transition-colors font-medium relative group tracking-wide"
+                aria-current={current(link.href)}
+                className={desktopItem}
               >
-                <span className="text-text-muted">{"<"}</span>
-                <span className="mx-1">{link.name}</span>
-                <span className="text-text-muted">{" />"}</span>
+                <TagLabel name={link.name} />
               </a>
-            ))}
+            </li>
+          ))}
+          <li>
             <button
               type="button"
               onClick={handleDownloadCV}
-              className="text-sm lg:text-base text-accent-secondary hover:text-accent transition-colors font-medium relative group tracking-wide cursor-pointer"
               aria-label="CV"
+              className={desktopItem}
             >
-              <span className="text-text-muted">{"<"}</span>
-              <span className="mx-1">CV</span>
-              <span className="text-text-muted">{" />"}</span>
+              <TagLabel name="CV" />
             </button>
-          </div>
+          </li>
+        </ul>
 
-          <div className="md:hidden flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded-lg hover:bg-background-lighter transition-colors text-accent"
-              aria-label="Toggle menu"
-            >
-              {isOpen ? (
-                <X className="w-6 h-6" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
-            </button>
+        <button
+          ref={toggleRef}
+          type="button"
+          onClick={() => setIsOpen((o) => !o)}
+          aria-label="Toggle menu"
+          aria-expanded={isOpen}
+          aria-controls="mobile-menu"
+          className="grid size-(--tap) shrink-0 cursor-pointer place-items-center rounded-md text-accent transition-colors hover:bg-surface0 lg:hidden"
+        >
+          {isOpen ? <X className="size-6" /> : <Menu className="size-6" />}
+        </button>
+
+        <div
+          id="mobile-menu"
+          inert={!isOpen}
+          className={cn(
+            "absolute inset-x-0 top-full grid transition-[grid-template-rows,opacity] duration-(--dur-base) ease-(--ease-out) lg:hidden",
+            isOpen
+              ? "grid-rows-[1fr] opacity-100"
+              : "grid-rows-[0fr] opacity-0",
+          )}
+        >
+          <div className="overflow-hidden">
+            <ul className="border-b border-surface1 bg-mantle py-(--space-xs) shadow-[0_24px_48px_-24px_rgb(0_0_0/0.7)]">
+              {navLinks.map((link) => (
+                <li key={link.name} className="container-x">
+                  <a
+                    href={link.href}
+                    aria-current={current(link.href)}
+                    className={mobileItem}
+                  >
+                    <TagLabel name={link.name} />
+                  </a>
+                </li>
+              ))}
+              <li className="container-x">
+                <button
+                  type="button"
+                  onClick={handleDownloadCV}
+                  className={mobileItem}
+                >
+                  <TagLabel name="CV" />
+                </button>
+              </li>
+            </ul>
           </div>
         </div>
-      </div>
+      </nav>
 
-      <div
-        className={`md:hidden transition-all duration-300 ease-in-out ${
-          isOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0 overflow-hidden"
-        }`}
-      >
-        <div className="px-4 pt-2 pb-4 space-y-2 bg-background-lighter/95 backdrop-blur-lg border-t border-border">
-          {navLinks.map((link) => (
-            <a
-              key={link.name}
-              href={link.href}
-              onClick={(e) => handleNavClick(e, link.href)}
-              className="block px-4 py-3 rounded-lg text-accent-secondary hover:bg-background-selection hover:text-accent transition-colors font-medium text-sm sm:text-base"
-            >
-              <span className="text-text-muted">{"<"}</span>
-              <span className="mx-1">{link.name}</span>
-              <span className="text-text-muted">{" />"}</span>
-            </a>
-          ))}
-          <button
-            type="button"
-            onClick={handleDownloadCV}
-            className="block w-full text-left px-4 py-3 rounded-lg text-accent-secondary hover:bg-background-selection hover:text-accent transition-colors font-medium cursor-pointer text-sm sm:text-base"
-          >
-            <span className="text-text-muted">{"<"}</span>
-            <span className="mx-1">CV</span>
-            <span className="text-text-muted">{" />"}</span>
-          </button>
-        </div>
-      </div>
-    </nav>
+      <span
+        aria-hidden="true"
+        className="scroll-progress pointer-events-none absolute inset-x-0 -bottom-px h-0.5 bg-linear-to-r from-accent-secondary via-accent to-green"
+      />
+    </header>
   );
 }

@@ -1,40 +1,48 @@
-"use client";
-
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { cn } from "@/utils/cn";
 
 type IDEWindowProps = {
   title: string;
   showDots?: boolean;
+  /** CSS colour for the active-tab bar, e.g. "var(--color-purple)". */
+  accent?: string;
   className?: string;
   children?: ReactNode;
 };
 
-function cn(...classes: Array<string | false | null | undefined>) {
-  return classes.filter(Boolean).join(" ");
+export function WindowHeader({
+  title,
+  showDots = true,
+}: Readonly<{ title: string; showDots?: boolean }>) {
+  return (
+    <div className="window-header">
+      {showDots && (
+        <div className="window-dots" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+      )}
+      <div className="window-tab">
+        <span>{title}</span>
+      </div>
+    </div>
+  );
 }
 
 export default function IDEWindow({
   title,
   showDots = true,
+  accent,
   className,
   children,
 }: Readonly<IDEWindowProps>) {
+  const style = accent
+    ? ({ "--tab-accent": accent } as CSSProperties)
+    : undefined;
   return (
-    <div className={cn("ide-panel", className)}>
-      <div className={"ide-panel-header"}>
-        {showDots && (
-          <div className="flex items-center gap-2">
-            <div className="ide-panel-dot red" />
-            <div className="ide-panel-dot yellow" />
-            <div className="ide-panel-dot green" />
-          </div>
-        )}
-        <div className="ml-auto flex items-center gap-2">
-          <span className="text-text-muted text-xs sm:text-sm truncate">
-            {title}
-          </span>
-        </div>
-      </div>
+    <div className={cn("window", className)} style={style}>
+      <WindowHeader title={title} showDots={showDots} />
       {children}
     </div>
   );

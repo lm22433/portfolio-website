@@ -2,7 +2,7 @@ export interface Project {
   title: string;
   summary: string;
   description: string;
-  previewImage: ProjectMedia;
+  previewImage?: ProjectMedia;
   media: ProjectMedia[];
   tags: string[];
   github?: string;

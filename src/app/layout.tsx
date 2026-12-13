@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -28,16 +28,19 @@ export const metadata: Metadata = {
   description: "Personal portfolio showcasing my projects and skills",
 };
 
+export const viewport: Viewport = {
+  themeColor: "#181926",
+  colorScheme: "dark",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="macchiato">
-      <body className={`${jetBrainsMono.variable} antialiased`}>
-        {children}
-      </body>
+    <html lang="en" data-theme="macchiato" className={jetBrainsMono.variable}>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }
