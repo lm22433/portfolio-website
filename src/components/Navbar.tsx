@@ -2,15 +2,9 @@
 
 import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { navLinks } from "@/data/nav";
 import { cn } from "@/utils/cn";
 import { openCV } from "@/utils/openCV";
-
-const navLinks = [
-  { name: "Home", href: "#home" },
-  { name: "About", href: "#about" },
-  { name: "Projects", href: "#projects" },
-  { name: "Contact", href: "#contact" },
-];
 
 function TagLabel({ name }: Readonly<{ name: string }>) {
   return (

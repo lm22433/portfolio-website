@@ -5,16 +5,12 @@
 /* Catppuccin Macchiato (dark) — full palette + design tokens */
 :root,
 [data-theme="macchiato"] {
-  /* Legacy names (kept so existing utilities keep working) */
   --background: #181926;
-  --background-lighter: #24273a;
-  --background-selection: #363a4f;
   --foreground: #cad3f5;
 
   --accent: #eed49f;
   --accent-secondary: #ed8796;
   --text-muted: #939ab7;
-  --border: #494d64;
 
   --color-yellow: #eed49f;
   --color-green: #a6da95;
@@ -66,12 +62,7 @@
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-background-lighter: var(--background-lighter);
-  --color-background-selection: var(--background-selection);
   --color-foreground: var(--foreground);
-  --color-primary: var(--background);
-  --color-secondary: var(--background-lighter);
   --color-accent: var(--accent);
   --color-accent-secondary: var(--accent-secondary);
   --color-yellow: var(--color-yellow);
@@ -81,7 +72,6 @@
   --color-purple: var(--color-purple);
   --color-orange: var(--color-orange);
   --color-text-muted: var(--text-muted);
-  --color-border: var(--border);
 
   --color-crust: var(--ctp-crust);
   --color-mantle: var(--ctp-mantle);

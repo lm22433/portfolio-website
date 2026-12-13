@@ -1,14 +1,6 @@
-"use client";
-
 import { Github, Linkedin, Mail } from "lucide-react";
+import { navLinks } from "@/data/nav";
 import { cn } from "@/utils/cn";
-
-const navLinks = [
-  { name: "Home", href: "#home" },
-  { name: "About", href: "#about" },
-  { name: "Projects", href: "#projects" },
-  { name: "Contact", href: "#contact" },
-];
 
 const social =
   "grid size-(--tap) place-items-center rounded-md border transition-colors duration-(--dur-fast)";
