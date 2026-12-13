@@ -210,7 +210,7 @@ export default function Hero() {
           <IDEWindow
             title="developer.ts"
             accent="var(--color-yellow)"
-            className="shadow-[0_1px_0_0_rgb(255_255_255/0.03)_inset,0_40px_80px_-40px_rgb(198_160_246/0.35)]"
+            className="shadow-[0_1px_0_0_rgb(255_255_255/0.03)_inset,0_40px_80px_-40px_color-mix(in_srgb,var(--color-purple)_35%,transparent)]"
           >
             <div className="window-body grid grid-cols-[auto_minmax(0,1fr)] gap-(--space-s) leading-[1.75]">
               <ol
