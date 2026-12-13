@@ -3,7 +3,8 @@
 import { useEffect } from "react";
 import { openPalette } from "@/appearance/store";
 
-const EDITABLE = "input, textarea, select, [contenteditable]";
+const EDITABLE =
+  'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
 export function isEditable(el: Element | null): boolean {
   return !!el?.closest(EDITABLE);

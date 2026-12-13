@@ -108,21 +108,22 @@ export default function Footer() {
             <span>© {currentYear} Harry Greentree. All rights reserved.</span>
             <span className="code-comment">{" */"}</span>
           </p>
-          <p className="text-text-muted">
-            <span className="code-comment">{"// "}</span>
-            <span className="text-foreground">Made with </span>
-            <span className="text-green">Next.js</span>
-            <span className="text-foreground"> + </span>
-            <span className="text-blue">TailwindCSS</span>
-          </p>
-        </div>
-
-        <div className="mt-(--space-xs) flex flex-wrap items-center gap-x-(--space-s) gap-y-1 text-step--1 md:justify-end">
-          <p className="hidden text-text-muted md:block">
-            esc or ctrl + shift + p — command line
-          </p>
-          <FontButton />
-          <ThemeButton />
+          <div className="flex flex-col gap-1 md:items-end">
+            <p className="text-text-muted">
+              <span className="code-comment">{"// "}</span>
+              <span className="text-foreground">Made with </span>
+              <span className="text-green">Next.js</span>
+              <span className="text-foreground"> + </span>
+              <span className="text-blue">TailwindCSS</span>
+            </p>
+            <div className="-mx-(--space-xs) flex flex-wrap items-center gap-x-(--space-s) md:justify-end">
+              <p className="hidden px-(--space-xs) text-text-muted md:block">
+                esc or ctrl + shift + p — command line
+              </p>
+              <FontButton />
+              <ThemeButton />
+            </div>
+          </div>
         </div>
       </div>
     </footer>

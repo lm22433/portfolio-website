@@ -44,6 +44,17 @@ describe("useCommandLineShortcut", () => {
     expect(getPaletteView()).toBeNull();
   });
 
+  it("opens on Escape inside contenteditable=false", () => {
+    const wrap = document.createElement("div");
+    wrap.setAttribute("contenteditable", "false");
+    const btn = document.createElement("button");
+    wrap.append(btn);
+    document.body.append(wrap);
+    btn.focus();
+    press(btn, { key: "Escape" });
+    expect(getPaletteView()).toBe("root");
+  });
+
   it("ignores Escape while aria-expanded=true exists", () => {
     const b = document.createElement("button");
     b.setAttribute("aria-expanded", "true");
