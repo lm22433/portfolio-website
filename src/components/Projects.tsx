@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useState } from "react";
 import { projects } from "@/data/projects";
 import type { Project } from "@/types";
 import { cn } from "@/utils/cn";
@@ -19,14 +19,11 @@ const span = (index: number) =>
 export default function Projects() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const openerRef = useRef<HTMLButtonElement | null>(null);
 
-  const open = useCallback((project: Project, opener: HTMLButtonElement) => {
-    openerRef.current = opener;
+  const open = (project: Project) => {
     setSelectedProject(project);
     setIsModalOpen(true);
-  }, []);
-  const close = useCallback(() => setIsModalOpen(false), []);
+  };
 
   return (
     <section
@@ -60,9 +57,8 @@ export default function Projects() {
 
         <ProjectModal
           isOpen={isModalOpen}
-          onClose={close}
+          onClose={() => setIsModalOpen(false)}
           project={selectedProject}
-          returnFocusTo={openerRef}
         />
       </div>
     </section>

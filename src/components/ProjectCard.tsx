@@ -6,7 +6,7 @@ import IDEWindow from "./IDEWindow";
 type ProjectCardProps = {
   project: Project;
   index: number;
-  onOpen: (project: Project, opener: HTMLButtonElement) => void;
+  onOpen: (project: Project) => void;
 };
 
 function ProjectPreview({ project }: Readonly<{ project: Project }>) {
@@ -74,7 +74,7 @@ export default function ProjectCard({
               </span>
               <button
                 type="button"
-                onClick={(e) => onOpen(project, e.currentTarget)}
+                onClick={() => onOpen(project)}
                 className="block w-full cursor-pointer text-left after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-(--ring) focus-visible:after:outline-solid"
               >
                 {head}

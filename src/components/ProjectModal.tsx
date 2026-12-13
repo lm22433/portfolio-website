@@ -1,7 +1,7 @@
 "use client";
 
 import { ExternalLink, GithubIcon, X } from "lucide-react";
-import { type RefObject, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { Project } from "@/types";
 import IDEWindow from "./IDEWindow";
 import MediaCarousel, { MediaSlide, stage } from "./MediaCarousel";
@@ -10,7 +10,6 @@ interface ProjectModalProps {
   isOpen: boolean;
   onClose: () => void;
   project: Project | null;
-  returnFocusTo?: RefObject<HTMLElement | null>;
 }
 
 const FOCUSABLE =
@@ -42,7 +41,6 @@ export default function ProjectModal({
   isOpen,
   onClose,
   project,
-  returnFocusTo,
 }: Readonly<ProjectModalProps>) {
   const ref = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -56,10 +54,9 @@ export default function ProjectModal({
       closeRef.current?.focus();
     }
     if (!isOpen && dialog.open) {
-      dialog.close();
-      returnFocusTo?.current?.focus();
+      dialog.close(); // native close returns focus to the opener
     }
-  }, [isOpen, returnFocusTo]);
+  }, [isOpen]);
 
   // Keep Tab cycling inside the dialog instead of escaping to browser UI.
   const onKeyDown = (e: React.KeyboardEvent<HTMLDialogElement>) => {
@@ -99,13 +96,6 @@ export default function ProjectModal({
       }}
       onKeyDown={onKeyDown}
     >
-      <button
-        type="button"
-        className="sr-only"
-        tabIndex={-1}
-        onClick={onClose}
-        aria-label="Close modal"
-      />
       <IDEWindow
         title={project.title}
         accent="var(--color-purple)"
@@ -161,7 +151,7 @@ export default function ProjectModal({
             </p>
           </div>
 
-          {project.tags && project.tags.length > 0 && (
+          {project.tags.length > 0 && (
             <div>
               <h3 className="mb-(--space-2xs) text-step-1 font-bold text-foreground">
                 Technologies

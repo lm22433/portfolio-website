@@ -89,7 +89,6 @@ export default function TypewriterCode({
   return (
     <pre
       ref={ref}
-      data-typed={done ? "done" : "typing"}
       className={cn("relative grid font-mono whitespace-pre", className)}
     >
       {/* One text node per token (same tokenisation as the visible code). */}

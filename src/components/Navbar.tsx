@@ -60,7 +60,7 @@ export default function Navbar() {
     return () => observer.disconnect();
   }, []);
 
-  // Esc / outside click / desktop resize close the mobile menu.
+  // Esc / outside click close the mobile menu.
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -76,17 +76,13 @@ export default function Navbar() {
     const onClick = (e: MouseEvent) => {
       if ((e.target as Element).closest?.('a[href^="#"]')) setIsOpen(false);
     };
-    const mql = globalThis.matchMedia("(min-width: 64rem)");
-    const onResize = () => mql.matches && setIsOpen(false);
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("click", onClick);
-    mql.addEventListener("change", onResize);
     return () => {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("click", onClick);
-      mql.removeEventListener("change", onResize);
     };
   }, [isOpen]);
 

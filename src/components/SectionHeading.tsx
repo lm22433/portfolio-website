@@ -7,7 +7,6 @@ type SectionHeadingProps = {
   title: string;
   level?: 2 | 3;
   comment?: ReactNode;
-  className?: string;
 };
 
 /** Left-aligned, code-fold style heading: `01  < Title />  ────`. */
@@ -17,11 +16,10 @@ export default function SectionHeading({
   title,
   level = 2,
   comment,
-  className,
 }: Readonly<SectionHeadingProps>) {
   const Tag = level === 2 ? "h2" : "h3";
   return (
-    <div className={cn("mb-(--space-xl)", className)}>
+    <div className="mb-(--space-xl)">
       <div className="flex items-center gap-(--space-s)">
         {index && (
           <span
