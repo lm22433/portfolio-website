@@ -83,11 +83,15 @@ export function setFont(id: string): void {
 }
 
 export function previewTheme(id: string): void {
-  if (isThemeId(id)) applyTheme(id);
+  if (!isThemeId(id)) return;
+  getThemeId();
+  applyTheme(id);
 }
 
 export function previewFont(id: string): void {
-  if (isFontId(id)) applyFont(id);
+  if (!isFontId(id)) return;
+  getFontId();
+  applyFont(id);
 }
 
 export function clearPreview(): void {

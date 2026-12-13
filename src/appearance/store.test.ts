@@ -150,4 +150,22 @@ describe("appearance store", () => {
     setTheme("catppuccin_latte");
     expect(fn).toHaveBeenCalledTimes(5);
   });
+
+  it("preview before first read does not capture the preview (theme)", () => {
+    html().dataset.theme = "catppuccin_latte";
+    __resetForTests();
+    previewTheme("monokai_pro");
+    clearPreview();
+    expect(html().dataset.theme).toBe("catppuccin_latte");
+    expect(getThemeId()).toBe("catppuccin_latte");
+  });
+
+  it("preview before first read does not capture the preview (font)", () => {
+    html().dataset.font = "iosevka";
+    __resetForTests();
+    previewFont("maple_mono");
+    clearPreview();
+    expect(html().dataset.font).toBe("iosevka");
+    expect(getFontId()).toBe("iosevka");
+  });
 });
