@@ -59,6 +59,58 @@
   }
 }
 
+/* ---------- Command line ---------- */
+/* Near the top, light dim and no blur so the live preview stays visible. */
+.command-line {
+  width: min(100% - 2 * var(--gutter), 44rem);
+  max-width: none;
+  max-height: calc(100dvh - 15vh - var(--gutter));
+  margin: 15vh auto auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  overflow: visible;
+  opacity: 0;
+  translate: 0 -0.5rem;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    translate var(--dur-fast) var(--ease-out),
+    overlay var(--dur-fast) allow-discrete,
+    display var(--dur-fast) allow-discrete;
+}
+
+.command-line[open] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@starting-style {
+  .command-line[open] {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+
+.command-line::backdrop {
+  background: color-mix(in srgb, var(--ctp-crust) 50%, transparent);
+  opacity: 0;
+  transition:
+    opacity var(--dur-fast),
+    overlay var(--dur-fast) allow-discrete,
+    display var(--dur-fast) allow-discrete;
+}
+
+.command-line[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .command-line[open]::backdrop {
+    opacity: 0;
+  }
+}
+
 /* ---------- Motion ---------- */
 @keyframes boot {
   from {
