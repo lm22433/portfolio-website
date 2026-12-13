@@ -21,6 +21,7 @@ import {
   usePaletteView,
   useThemeId,
 } from "@/hooks/useAppearance";
+import { useCommandLineShortcut } from "@/hooks/useCommandLineShortcut";
 import { cn } from "@/utils/cn";
 import {
   HINTS_ID,
@@ -49,6 +50,7 @@ function rowIdFrom(target: EventTarget): string | undefined {
 
 /** Monkeytype-style command line; the appearance store drives it. */
 export default function CommandLine() {
+  useCommandLineShortcut();
   const view = usePaletteView();
   const themeId = useThemeId();
   const fontId = useFontId();

@@ -1,4 +1,8 @@
 import { Github, Linkedin, Mail } from "lucide-react";
+import {
+  FontButton,
+  ThemeButton,
+} from "@/components/appearance/AppearanceButtons";
 import { navLinks } from "@/data/nav";
 import { cn } from "@/utils/cn";
 
@@ -111,6 +115,14 @@ export default function Footer() {
             <span className="text-foreground"> + </span>
             <span className="text-blue">TailwindCSS</span>
           </p>
+        </div>
+
+        <div className="mt-(--space-xs) flex flex-wrap items-center gap-x-(--space-s) gap-y-1 text-step--1 md:justify-end">
+          <p className="hidden text-text-muted md:block">
+            esc or ctrl + shift + p — command line
+          </p>
+          <FontButton />
+          <ThemeButton />
         </div>
       </div>
     </footer>

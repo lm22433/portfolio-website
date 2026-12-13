@@ -2,6 +2,7 @@
 
 import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { openPalette } from "@/appearance/store";
 import { navLinks } from "@/data/nav";
 import { cn } from "@/utils/cn";
 import { openCV } from "@/utils/openCV";
@@ -130,6 +131,16 @@ export default function Navbar() {
               <TagLabel name="CV" />
             </button>
           </li>
+          <li>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => openPalette("theme")}
+              className={desktopItem}
+            >
+              <TagLabel name="Theme" />
+            </button>
+          </li>
         </ul>
 
         <button
@@ -174,6 +185,19 @@ export default function Navbar() {
                   className={mobileItem}
                 >
                   <TagLabel name="CV" />
+                </button>
+              </li>
+              <li className="container-x">
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => {
+                    setIsOpen(false);
+                    openPalette("theme");
+                  }}
+                  className={mobileItem}
+                >
+                  <TagLabel name="Theme" />
                 </button>
               </li>
             </ul>
