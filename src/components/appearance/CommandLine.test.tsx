@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   __resetForTests,
+  getFavorites,
   getThemeId,
   openPalette,
   type PaletteView,
@@ -158,23 +159,46 @@ describe("CommandLine theme view", () => {
     expect(dialog().open).toBe(false);
   });
 
-  it("starring monokai_pro moves it to the top without committing or closing", async () => {
+  it("clicking the star moves monokai_pro to the top without committing or closing", async () => {
     const { user, input } = setup("theme");
-    const star = screen.getByRole("button", {
-      name: "favourite monokai pro",
-    });
-    expect(star.getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByRole("option", { name: "monokai pro" }).id).toBe(
+      "cmd-theme-monokai_pro",
+    );
+    const star = option("theme", "monokai_pro").querySelector("button");
+    if (!star) throw new Error("star button not rendered");
+    expect(star.getAttribute("aria-hidden")).toBe("true");
     await user.click(star);
-    expect(
-      screen
-        .getByRole("button", { name: "favourite monokai pro" })
-        .getAttribute("aria-pressed"),
-    ).toBe("true");
     expect(screen.getAllByRole("option")[0].id).toBe("cmd-theme-monokai_pro");
+    expect(
+      screen.getByRole("option", { name: "monokai pro, favourite" }).id,
+    ).toBe("cmd-theme-monokai_pro");
     expect(dialog().open).toBe(true);
     expect(getThemeId()).toBe("catppuccin_macchiato");
     expect(localStorage.getItem("theme")).toBe("catppuccin_macchiato");
     expect(document.activeElement).toBe(input);
+  });
+
+  it("Shift+Enter toggles the highlighted theme as a favourite without committing", async () => {
+    const { user } = setup("theme");
+    await user.keyboard("{ArrowDown}{ArrowDown}");
+    expect(selectedIds()).toEqual(["cmd-theme-monokai_pro"]);
+    await user.keyboard("{Shift>}{Enter}{/Shift}");
+    expect(getFavorites()).toContain("monokai_pro");
+    expect(dialog().open).toBe(true);
+    expect(localStorage.getItem("theme")).toBe("catppuccin_macchiato");
+    expect(selectedIds()).toEqual(["cmd-theme-monokai_pro"]);
+    expect(screen.getAllByRole("option")[0].id).toBe("cmd-theme-monokai_pro");
+    await user.keyboard("{Shift>}{Enter}{/Shift}");
+    expect(getFavorites()).not.toContain("monokai_pro");
+  });
+
+  it("describes the keys, including shift+enter favourite, to assistive tech", () => {
+    const { input } = setup("theme");
+    const id = input.getAttribute("aria-describedby");
+    expect(id).toBeTruthy();
+    const description = document.getElementById(String(id))?.textContent ?? "";
+    expect(description).toMatch(/shift\+enter/i);
+    expect(description).toMatch(/favourite/i);
   });
 
   it("typing zzz shows nothing found and keeps the committed theme", async () => {
@@ -202,6 +226,15 @@ describe("CommandLine font view", () => {
     await user.keyboard("{Enter}");
     expect(localStorage.getItem("fontFamily")).toBe("maple_mono");
     expect(dialog().open).toBe(false);
+  });
+
+  it("Shift+Enter in the font view does not commit or close", async () => {
+    const { user } = setup("font");
+    await user.keyboard("{ArrowDown}");
+    await user.keyboard("{Shift>}{Enter}{/Shift}");
+    expect(localStorage.getItem("fontFamily")).toBe("jetbrains_mono");
+    expect(dialog().open).toBe(true);
+    expect(selectedIds()).toEqual(["cmd-font-maple_mono"]);
   });
 
   it("renders each label in its own font", () => {

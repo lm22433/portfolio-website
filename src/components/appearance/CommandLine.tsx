@@ -1,9 +1,8 @@
 "use client";
 
-import { Check, Palette, Star, Type } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { getTheme, labelFromId, THEMES } from "@/appearance/catalog";
-import { FONTS, getFont } from "@/appearance/fonts";
+import { labelFromId, THEMES } from "@/appearance/catalog";
+import { FONTS } from "@/appearance/fonts";
 import { matchesQuery, orderThemes } from "@/appearance/search";
 import {
   clearPreview,
@@ -23,14 +22,13 @@ import {
   useThemeId,
 } from "@/hooks/useAppearance";
 import { cn } from "@/utils/cn";
-import ThemeBubbles from "./ThemeBubbles";
-
-interface Row {
-  id: string;
-  label: string;
-  onHighlight(): void;
-  onChoose(): void;
-}
+import {
+  HINTS_ID,
+  KeyHints,
+  ROOT_ENTRIES,
+  type Row,
+  RowBody,
+} from "./CommandRows";
 
 const LISTBOX_ID = "command-listbox";
 
@@ -39,11 +37,6 @@ const PLACEHOLDER: Record<PaletteView, string> = {
   theme: "Search themes...",
   font: "Search fonts...",
 };
-
-const ROOT_ENTRIES = [
-  { id: "theme", label: "theme...", Icon: Palette },
-  { id: "font", label: "font family...", Icon: Type },
-] as const;
 
 const noop = () => {};
 
@@ -175,6 +168,10 @@ export default function CommandLine() {
     if (down || up) {
       e.preventDefault();
       move(down ? 1 : -1);
+    } else if (e.key === "Enter" && e.shiftKey) {
+      // Shift+Enter stars the highlighted theme; it never commits or closes.
+      e.preventDefault();
+      if (shown === "theme" && active) toggleFavorite(active.id);
     } else if (e.key === "Enter") {
       e.preventDefault();
       active?.onChoose();
@@ -229,6 +226,7 @@ export default function CommandLine() {
             aria-expanded={open}
             aria-controls={LISTBOX_ID}
             aria-autocomplete="list"
+            aria-describedby={HINTS_ID}
             aria-activedescendant={
               active ? optionId(shown, active.id) : undefined
             }
@@ -257,6 +255,11 @@ export default function CommandLine() {
                 role="option"
                 tabIndex={-1}
                 aria-selected={selected}
+                aria-label={
+                  shown === "theme" && favorites.includes(row.id)
+                    ? `${row.label}, favourite`
+                    : row.label
+                }
                 data-row-id={row.id}
                 className={cn(
                   "flex min-h-(--tap) cursor-pointer items-center gap-(--space-2xs) px-(--space-xs) text-step--1 sm:gap-(--space-xs) sm:px-(--space-s) sm:text-step-0",
@@ -282,83 +285,8 @@ export default function CommandLine() {
             nothing found
           </p>
         )}
+        <KeyHints view={shown} />
       </div>
     </dialog>
-  );
-}
-
-interface RowBodyProps {
-  view: PaletteView;
-  row: Row;
-  current: boolean;
-  favorite: boolean;
-  onStar(): void;
-}
-
-function RowBody({ view, row, current, favorite, onStar }: RowBodyProps) {
-  if (view === "root") {
-    const Icon = ROOT_ENTRIES.find((e) => e.id === row.id)?.Icon ?? Palette;
-    return (
-      <>
-        <Icon className="size-[1em] shrink-0" />
-        <span className="min-w-0 flex-1 truncate">{row.label}</span>
-      </>
-    );
-  }
-
-  const check = (
-    <span className="grid size-[1em] shrink-0 place-items-center">
-      {current && (
-        <Check
-          data-testid="current-value"
-          role="img"
-          aria-label="current"
-          className="size-[1em]"
-        />
-      )}
-    </span>
-  );
-
-  if (view === "font") {
-    const cssVar = getFont(row.id)?.cssVar;
-    return (
-      <>
-        {check}
-        <span
-          className="min-w-0 flex-1 truncate"
-          style={{ fontFamily: `var(${cssVar}), monospace` }}
-        >
-          {row.label}
-        </span>
-      </>
-    );
-  }
-
-  const theme = getTheme(row.id);
-  return (
-    <>
-      {check}
-      <span className="min-w-0 flex-1 truncate">{row.label}</span>
-      {theme && <ThemeBubbles theme={theme} />}
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-label={`favourite ${row.label}`}
-        aria-pressed={favorite}
-        onClick={(e) => {
-          e.stopPropagation(); // starring never commits or closes
-          onStar();
-        }}
-        className={cn(
-          "-mr-(--space-2xs) grid h-(--tap) w-8 shrink-0 cursor-pointer place-items-center transition-opacity duration-(--dur-fast) hover:opacity-100",
-          favorite ? "opacity-100" : "opacity-45",
-        )}
-      >
-        <Star
-          className={cn("size-[1em]", favorite && "fill-current")}
-          aria-hidden="true"
-        />
-      </button>
-    </>
   );
 }
