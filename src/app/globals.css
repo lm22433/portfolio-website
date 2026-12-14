@@ -348,7 +348,6 @@ a:focus-visible {
 @media (min-width: 640px) {
   .terminal-content {
     padding: 1rem 1.25rem;
-    font-size: 0.9375rem;
   }
 }
 
