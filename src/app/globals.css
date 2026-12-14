@@ -502,3 +502,27 @@ img {
   word-break: break-word;
   hyphens: auto;
 }
+
+/* Navbar scroll progress bar (scroll-driven; hidden where unsupported) */
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.scroll-progress {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress {
+      animation: grow linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
