@@ -158,6 +158,7 @@ export default function Projects() {
             <div key={project.title} className="group h-full">
               <IDEWindow
                 title={`project_${index + 1}.tsx`}
+                accent="var(--color-purple)"
                 className="hover:border-purple transition-all duration-300 transform hover:-translate-y-2 flex flex-col h-full"
               >
                 <div className="flex flex-col h-full">

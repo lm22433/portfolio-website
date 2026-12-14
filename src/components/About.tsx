@@ -54,7 +54,7 @@ export default function About() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 mb-12">
-          <IDEWindow title="bio.md">
+          <IDEWindow title="bio.md" accent="var(--color-blue)">
             <div className="p-6 font-mono text-sm">
               <div className="space-y-1">
                 <div>
@@ -115,7 +115,7 @@ export default function About() {
             </div>
           </IDEWindow>
 
-          <IDEWindow title="technologies.ts">
+          <IDEWindow title="technologies.ts" accent="var(--color-pink)">
             <div className="p-6 font-mono text-sm">
               <div className="space-y-1">
                 <div className="mb-2">

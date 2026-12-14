@@ -109,7 +109,7 @@ export default function Hero() {
           </div>
 
           <div className="hidden sm:block">
-            <IDEWindow title="developer.ts">
+            <IDEWindow title="developer.ts" accent="var(--color-yellow)">
               <div className="p-5 sm:p-6 text-sm overflow-x-auto">
                 <TypewriterCode
                   className="leading-6"

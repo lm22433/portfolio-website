@@ -230,78 +230,95 @@ a:focus-visible {
   background: var(--foreground);
 }
 
-/* IDE-like panel styling */
-.ide-panel {
-  background: var(--background-lighter);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.ide-panel-header {
-  background: var(--background);
-  border-bottom: 1px solid var(--border);
-  padding: 0.5rem 0.75rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-@media (min-width: 640px) {
-  .ide-panel-header {
-    padding: 0.5rem 1rem;
+/* IDE window chrome (ported from codex/redesign window.css).
+   In the components layer so Tailwind utilities (e.g. hover:border-*) win. */
+@layer components {
+  .window {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--background-lighter);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    box-shadow:
+      0 1px 0 0 rgb(255 255 255 / 0.03) inset,
+      0 24px 48px -24px rgb(0 0 0 / 0.6);
+    overflow: hidden;
+    transition: border-color 120ms ease;
   }
-}
 
-.ide-panel-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-@media (min-width: 640px) {
-  .ide-panel-dot {
-    width: 12px;
-    height: 12px;
+  .window-header {
+    display: flex;
+    align-items: stretch;
+    gap: 0.75rem;
+    min-height: 2.5rem;
+    padding-inline: 0.75rem;
+    /* Catppuccin mantle: halfway between crust and base */
+    background: color-mix(
+      in srgb,
+      var(--background) 50%,
+      var(--background-lighter)
+    );
+    border-bottom: 1px solid var(--border);
   }
-}
 
-.ide-panel-dot.red {
-  background: #fe5f57;
-}
-
-.ide-panel-dot.yellow {
-  background: #febc2e;
-}
-
-.ide-panel-dot.green {
-  background: #27c840;
-}
-
-/* Tab-like styling */
-.ide-tab {
-  background: var(--background);
-  border: 1px solid var(--border);
-  padding: 0.4rem 0.75rem;
-  position: relative;
-  border-radius: 4px 4px 0 0;
-}
-
-@media (min-width: 640px) {
-  .ide-tab {
-    padding: 0.5rem 1rem;
+  .window-dots {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
   }
-}
 
-.ide-tab::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--accent);
+  .window-dots > span {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 9999px;
+  }
+
+  .window-dots > span:nth-child(1) {
+    background: var(--color-pink);
+  }
+
+  .window-dots > span:nth-child(2) {
+    background: var(--color-yellow);
+  }
+
+  .window-dots > span:nth-child(3) {
+    background: var(--color-green);
+  }
+
+  /* Filename rendered as an active editor tab, merging into the body */
+  .window-tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    margin-bottom: -1px;
+    padding-inline: 0.75rem;
+    background: var(--background-lighter);
+    border-inline: 1px solid var(--border);
+    color: color-mix(in srgb, var(--foreground) 75%, var(--text-muted));
+    font-size: clamp(0.8125rem, 0.7917rem + 0.0926vw, 0.875rem);
+    line-height: 1.2;
+  }
+
+  .window-tab > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .window-tab::before {
+    content: "";
+    position: absolute;
+    inset: -1px -1px auto;
+    height: 2px;
+    background: var(--tab-accent, var(--accent));
+  }
+
+  .window--terminal .window-tab {
+    background: var(--background);
+  }
 }
 
 /* Gutter/line number styling */
@@ -313,57 +330,6 @@ a:focus-visible {
   user-select: none;
   min-width: 3rem;
   text-align: right;
-}
-
-.terminal-panel {
-  background: var(--background-lighter);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
-  font-family: var(--font-jetbrains-mono), "JetBrains Mono", monospace;
-  display: flex;
-  flex-direction: column;
-}
-
-.terminal-panel-header {
-  background: var(--background);
-  border-bottom: 1px solid var(--border);
-  padding: 0.5rem 0.75rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-@media (min-width: 640px) {
-  .terminal-panel-header {
-    padding: 0.5rem 1rem;
-  }
-}
-
-.terminal-panel-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-@media (min-width: 640px) {
-  .terminal-panel-dot {
-    width: 12px;
-    height: 12px;
-  }
-}
-
-.terminal-panel-dot.red {
-  background: #fe5f57;
-}
-
-.terminal-panel-dot.yellow {
-  background: #febc2e;
-}
-
-.terminal-panel-dot.green {
-  background: #27c840;
 }
 
 /* Terminal content area */

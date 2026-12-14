@@ -63,7 +63,7 @@ export default function Contact() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Contact Info */}
           <div className="space-y-4 sm:space-y-6">
-            <IDEWindow title="contact_me.md">
+            <IDEWindow title="contact_me.md" accent="var(--color-blue)">
               <div className="p-4 sm:p-5 font-mono text-sm">
                 <div className="space-y-1">
                   <div>
@@ -113,7 +113,7 @@ export default function Contact() {
             </IDEWindow>
 
             {/* Contact Details */}
-            <IDEWindow title="contact_details.ts">
+            <IDEWindow title="contact_details.ts" accent="var(--color-green)">
               <div className="p-4 sm:p-5 font-mono text-xs sm:text-sm">
                 <div className="space-y-3">
                   {/* Email */}
