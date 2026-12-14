@@ -3,6 +3,7 @@
 import { Send } from "lucide-react";
 import { useState } from "react";
 import IDEWindow from "./IDEWindow";
+import SectionHeading from "./SectionHeading";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -38,30 +39,21 @@ export default function Contact() {
   };
 
   return (
-    <section
-      id="contact"
-      className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-background-lighter"
-    >
+    <section id="contact" className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <div className="text-center mb-12 sm:mb-16">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-5xl font-bold text-orange mb-3 tracking-tight px-4">
-            <span className="code-bracket">{"< "}</span>
-            <span className="code-keyword">Contact Me</span>
-            <span className="code-bracket">{" />"}</span>
-          </h2>
-          <div className="w-16 sm:w-20 h-1 bg-accent-secondary mx-auto mb-3 sm:mb-4"></div>
-          <p className="text-xs sm:text-sm md:text-base text-text-muted max-w-2xl mx-auto px-4">
-            <span className="code-comment">{"// "}</span>
-            <span className="text-foreground">
-              Have a project in mind or just want to chat? Feel free to reach
-              out!
-            </span>
-          </p>
-        </div>
+        <SectionHeading
+          title="Contact Me"
+          comment={
+            <>
+              <span className="code-comment">{"// "}</span>
+              <span className="text-foreground">
+                Want to chat? Feel free to reach out!
+              </span>
+            </>
+          }
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Contact Info */}
           <div className="space-y-4 sm:space-y-6">
             <IDEWindow title="contact_me.md" accent="var(--color-blue)">
               <div className="p-4 sm:p-5 font-mono text-sm">
@@ -71,7 +63,6 @@ export default function Contact() {
                     <span className="text-foreground"> Get In Touch</span>
                   </div>
 
-                  {/* Paragraph */}
                   <div>
                     <span className="text-foreground">
                       I'm open to new projects, collaborations, and speaking
@@ -97,7 +88,6 @@ export default function Contact() {
                     <span className="text-foreground"> General questions</span>
                   </div>
 
-                  {/* Inline code for call-to-action */}
                   <div className="mt-2">
                     <span className="text-foreground">Use the form to </span>
                     <span className="code-bracket">`</span>

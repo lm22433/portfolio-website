@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { Project } from "../types";
 import IDEWindow from "./IDEWindow";
 import ProjectModal from "./ProjectModal";
+import SectionHeading from "./SectionHeading";
 
 export default function Projects() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -137,21 +138,18 @@ export default function Projects() {
       className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-background"
     >
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-12 sm:mb-16">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-5xl font-bold text-accent-secondary mb-3 tracking-tight px-4">
-            <span className="code-bracket">{"< "}</span>
-            <span className="code-keyword">Projects</span>
-            <span className="code-bracket">{" />"}</span>
-          </h2>
-          <div className="w-16 sm:w-20 h-1 bg-accent-secondary mx-auto mb-3 sm:mb-4"></div>
-          <p className="text-xs sm:text-sm md:text-base text-text-muted max-w-2xl mx-auto px-4">
-            <span className="code-comment">{"// "}</span>
-            <span className="text-foreground">
-              Here are some of my recent projects that showcase my skills and
-              passion for development
-            </span>
-          </p>
-        </div>
+        <SectionHeading
+          title="Projects"
+          comment={
+            <>
+              <span className="code-comment">{"// "}</span>
+              <span className="text-foreground">
+                Here are some of my recent projects that showcase my skills and
+                passion for development
+              </span>
+            </>
+          }
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr">
           {projects.map((project, index) => (

@@ -1,25 +1,32 @@
 "use client";
 
-import { Award } from "lucide-react";
 import IDEWindow from "./IDEWindow";
+import SectionHeading from "./SectionHeading";
 import TerminalWindow from "./TerminalWindow";
 
 export default function About() {
   const awards = [
     {
-      title: 'CSS GameJam "Best Narative" Award',
-      issuer: "University of Bristol Computer Science Society (CSS)",
-      date: "Oct 2023",
-    },
-    {
-      title: 'CSS BrisHack "Best Wearable Tech" Award',
-      issuer: "University of Bristol Computer Science Society (CSS)",
-      date: "Feb 2024",
-    },
-    {
-      title: "Highest Software Engineering Project Mark in Year 2 2024",
+      title: "Fintan Darragah Prize",
       issuer: "University of Bristol",
-      date: "Sep 2024",
+      date: "Jul 2026",
+      description:
+        "Exceptional contribution to the life of the School of Computer Science",
+    },
+    {
+      title: "Best Computer Architecture Project Prize",
+      issuer: "University of Bristol",
+    },
+    {
+      title: "Highest Group Project Mark in Year 3 on the MEng Programme",
+      issuer: "University of Bristol",
+      date: "Sep 2025",
+      description: "Shifting Sands",
+    },
+    {
+      title: "HPC Student Prize Award Runner-Up",
+      issuer: "University of Bristol & Numerical Algorithms Group (NAG)",
+      date: "Jul 2025",
     },
     {
       title: 'CSS GameJam "People\'s Choice" Award',
@@ -27,31 +34,39 @@ export default function About() {
       date: "Oct 2024",
     },
     {
-      title: "HPC Student Prize Award Runner-Up 2025",
-      issuer: "University of Bristol & Numerical Algorithms Group (NAG)",
-      date: "Jul 2025",
+      title: "Highest Software Engineering Project Mark in Year 2",
+      issuer: "University of Bristol",
+      date: "Sep 2024",
     },
     {
-      title: "Highest Group Project Mark in Year 3 on the MEng Programme 2025",
-      issuer: "University of Bristol",
-      date: "Sep 2025",
+      title: 'CSS BrisHack "Best Wearable Tech" Award',
+      issuer: "University of Bristol Computer Science Society (CSS)",
+      date: "Feb 2024",
+    },
+    {
+      title: 'CSS GameJam "Best Narrative" Award',
+      issuer: "University of Bristol Computer Science Society (CSS)",
+      date: "Oct 2023",
     },
   ];
 
   return (
     <section
       id="about"
-      className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-background-lighter"
+      className="min-h-screen py-12 px-4 sm:px-6 lg:px-8"
     >
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-12 sm:mb-16">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-5xl font-bold text-accent mb-3 tracking-tight px-4">
-            <span className="code-bracket">{"< "}</span>
-            <span className="code-keyword">About Me</span>
-            <span className="code-bracket">{" />"}</span>
-          </h2>
-          <div className="w-16 sm:w-20 h-1 bg-accent-secondary mx-auto"></div>
-        </div>
+        <SectionHeading
+          title="About Me"
+          comment={
+            <>
+              <span className="code-comment">{"// "}</span>
+              <span className="text-foreground">
+                A bit about me and the technologies I work with
+              </span>
+            </>
+          }
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 mb-12">
           <IDEWindow title="bio.md" accent="var(--color-blue)">
@@ -225,14 +240,18 @@ export default function About() {
           </IDEWindow>
         </div>
 
-        <div className="text-center mb-8 sm:mb-10">
-          <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2 tracking-tight">
-            <span className="code-bracket">{"< "}</span>
-            <span className="code-keyword">Education & Experience</span>
-            <span className="code-bracket">{" />"}</span>
-          </h3>
-          <div className="w-12 sm:w-16 h-0.5 bg-accent-secondary mx-auto"></div>
-        </div>
+        <SectionHeading
+          title="Education & Experience"
+          level={3}
+          comment={
+            <>
+              <span className="code-comment">{"// "}</span>
+              <span className="text-foreground">
+                Where I have studied and worked
+              </span>
+            </>
+          }
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 mb-12">
           <TerminalWindow title="bash">
@@ -466,46 +485,49 @@ export default function About() {
           </TerminalWindow>
         </div>
 
-        <div className="text-center mb-8 sm:mb-10">
-          <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2 tracking-tight">
-            <span className="code-bracket">{"< "}</span>
-            <span className="code-keyword">Awards</span>
-            <span className="code-bracket">{" />"}</span>
-          </h3>
-          <div className="w-12 sm:w-16 h-0.5 bg-accent-secondary mx-auto"></div>
-        </div>
+        <SectionHeading
+          title="Awards"
+          level={3}
+          comment={
+            <>
+              <span className="code-comment">{"// "}</span>
+              <span className="text-foreground">
+                Prizes and recognition from university, game jams and hackathons
+              </span>
+            </>
+          }
+        />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mb-12">
-          {awards.map((award, index) => {
-            const key = `${award.title.replace(
-              /\s+/g,
-              "_",
-            )}_${award.date.replace(/\s+/g, "_")}`;
-            return (
-              <IDEWindow
-                key={key}
-                showDots={false}
-                title={`award_${index + 1}.ts`}
-                className="hover:border-accent transition-all transform hover:-translate-y-2 duration-300"
-              >
-                <div className="p-4 sm:p-5">
-                  <div className="text-accent mb-2 sm:mb-3">
-                    <Award className="w-8 h-8" />
-                  </div>
-                  <h3 className="text-sm sm:text-base font-bold text-foreground mb-2 tracking-tight leading-snug">
+        <TerminalWindow title="bash" className="mb-12">
+          <div className="terminal-line">
+            <span className="terminal-prompt">$</span>
+            <span className="terminal-command">cat</span>
+            <span className="terminal-argument"> awards.log</span>
+          </div>
+          <ul className="my-2 space-y-3">
+            {awards.map((award) => (
+              <li key={award.title} className="flex gap-4">
+                <span className="text-text-muted shrink-0 w-[8ch]">
+                  {award.date}
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-semibold text-foreground">
                     {award.title}
-                  </h3>
-                  {award.issuer && (
-                    <p className="text-xs sm:text-sm text-text-muted mb-1">
-                      {award.issuer}
-                    </p>
-                  )}
-                  <p className="text-xs text-text-muted">{award.date}</p>
-                </div>
-              </IDEWindow>
-            );
-          })}
-        </div>
+                  </span>
+                  <span className="block text-sm text-text-muted">
+                    {award.description
+                      ? `${award.description} · ${award.issuer}`
+                      : award.issuer}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="terminal-line">
+            <span className="terminal-prompt">$</span>
+            <span className="terminal-cursor" />
+          </div>
+        </TerminalWindow>
       </div>
     </section>
   );
