@@ -109,24 +109,21 @@ export default function Hero() {
           </div>
 
           <div className="hidden sm:block">
-            <IDEWindow title="developer.ts" accent="var(--color-yellow)">
+            <IDEWindow title="developer.json" accent="var(--color-yellow)">
               <div className="p-5 sm:p-6 text-sm overflow-x-auto">
                 <TypewriterCode
                   className="leading-6"
                   typingSpeed={16}
                   startDelay={400}
                   tokens={[
-                    { text: "const ", className: "code-keyword" },
-                    { text: "developer ", className: "text-foreground" },
-                    { text: "= ", className: "code-bracket" },
                     { text: "{\n", className: "code-bracket" },
 
-                    { text: "  name", className: "code-function" },
+                    { text: '  "name"', className: "code-function" },
                     { text: ":", className: "code-bracket" },
                     { text: ' "Harry Greentree"', className: "code-string" },
                     { text: ",\n", className: "code-bracket" },
 
-                    { text: "  role", className: "code-function" },
+                    { text: '  "role"', className: "code-function" },
                     { text: ":", className: "code-bracket" },
                     {
                       text: ' "Graduate Software Engineer"',
@@ -134,12 +131,12 @@ export default function Hero() {
                     },
                     { text: ",\n", className: "code-bracket" },
 
-                    { text: "  company", className: "code-function" },
+                    { text: '  "company"', className: "code-function" },
                     { text: ":", className: "code-bracket" },
                     { text: ' "Graphcore"', className: "code-string" },
                     { text: ",\n", className: "code-bracket" },
 
-                    { text: "  team", className: "code-function" },
+                    { text: '  "team"', className: "code-function" },
                     { text: ":", className: "code-bracket" },
                     {
                       text: ' "Software Infrastructure"',
@@ -147,7 +144,7 @@ export default function Hero() {
                     },
                     { text: ",\n", className: "code-bracket" },
 
-                    { text: "  location", className: "code-function" },
+                    { text: '  "location"', className: "code-function" },
                     { text: ":", className: "code-bracket" },
                     {
                       text: ' "Bristol / Southampton, UK"',
@@ -155,7 +152,7 @@ export default function Hero() {
                     },
                     { text: ",\n", className: "code-bracket" },
 
-                    { text: "  interests", className: "code-function" },
+                    { text: '  "interests"', className: "code-function" },
                     { text: ":", className: "code-bracket" },
                     { text: " [\n", className: "text-foreground" },
 
@@ -165,7 +162,6 @@ export default function Hero() {
 
                     { text: "  ]\n", className: "text-foreground" },
                     { text: "}", className: "code-bracket" },
-                    { text: ";", className: "code-bracket" },
                   ]}
                 />
               </div>
