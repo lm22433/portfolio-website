@@ -2,35 +2,9 @@
 @import "./motion.css";
 @import "./window.css";
 
-/* Catppuccin Macchiato (dark) — full palette + design tokens */
-:root,
-[data-theme="macchiato"] {
-  --background: #181926;
-  --foreground: #cad3f5;
-
-  --accent: #eed49f;
-  --accent-secondary: #ed8796;
-  --text-muted: #939ab7;
-
-  --color-yellow: #eed49f;
-  --color-green: #a6da95;
-  --color-blue: #8aadf4;
-  --color-pink: #ed8796;
-  --color-purple: #c6a0f6;
-  --color-orange: #f5a97f;
-
-  /* Catppuccin surfaces & text steps */
-  --ctp-crust: #181926;
-  --ctp-mantle: #1e2030;
-  --ctp-base: #24273a;
-  --ctp-surface0: #363a4f;
-  --ctp-surface1: #494d64;
-  --ctp-surface2: #5b6078;
-  --ctp-overlay1: #8087a2;
-  --ctp-overlay2: #939ab7;
-  --ctp-subtext0: #a5adcb;
-  --ctp-subtext1: #b8c0e0;
-  --ring: var(--color-yellow);
+/* Colour tokens are generated from src/appearance/catalog.ts (see layout.tsx) */
+:root {
+  --ring: var(--accent);
 
   /* Fluid spacing (360 → 1440px) */
   --space-3xs: 0.25rem;
@@ -84,8 +58,8 @@
   --color-subtext0: var(--ctp-subtext0);
   --color-subtext1: var(--ctp-subtext1);
 
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --font-sans: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-mono: var(--font-active), ui-monospace, monospace;
+  --font-sans: var(--font-active), ui-monospace, monospace;
 
   /* Fluid type scale (360 → 1440px) */
   --text-step--2: clamp(0.7188rem, 0.6979rem + 0.0926vw, 0.7813rem);
@@ -121,7 +95,6 @@
   html {
     scroll-padding-top: calc(var(--nav-h) + var(--space-s));
     scroll-padding-bottom: var(--space-s);
-    color-scheme: dark;
     scrollbar-gutter: stable;
     overflow-x: clip;
     scrollbar-color: var(--ctp-surface2) var(--ctp-mantle);
@@ -141,7 +114,7 @@
   body {
     background: var(--background);
     color: var(--foreground);
-    font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+    font-family: var(--font-active), ui-monospace, monospace;
     font-size: var(--text-step-0);
     line-height: 1.65;
     letter-spacing: 0;

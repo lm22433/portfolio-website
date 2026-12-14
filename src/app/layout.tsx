@@ -1,27 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
+import { buildBootScript } from "@/appearance/boot";
+import { DEFAULT_THEME_ID, THEMES } from "@/appearance/catalog";
+import { buildThemeStylesheet } from "@/appearance/css";
+import {
+  buildFontStylesheet,
+  DEFAULT_FONT_ID,
+  FONTS,
+} from "@/appearance/fonts";
+import { fontVariables } from "./fonts";
 import "./globals.css";
-
-const jetBrainsMono = localFont({
-  src: [
-    {
-      path: "../fonts/JetBrainsMonoNerdFontMono-Regular.ttf",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../fonts/JetBrainsMonoNerdFontMono-Bold.ttf",
-      weight: "700",
-      style: "normal",
-    },
-    {
-      path: "../fonts/JetBrainsMonoNerdFontMono-Italic.ttf",
-      weight: "400",
-      style: "italic",
-    },
-  ],
-  variable: "--font-jetbrains-mono",
-});
 
 export const metadata: Metadata = {
   title: "Portfolio | Harry Greentree",
@@ -30,8 +17,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#181926",
-  colorScheme: "dark",
+  colorScheme: "dark light",
 };
+
+const APPEARANCE_CSS =
+  buildThemeStylesheet(THEMES, DEFAULT_THEME_ID) +
+  buildFontStylesheet(FONTS, DEFAULT_FONT_ID);
+const BOOT_SCRIPT = buildBootScript(THEMES, FONTS);
 
 export default function RootLayout({
   children,
@@ -39,7 +31,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="macchiato" className={jetBrainsMono.variable}>
+    <html
+      lang="en"
+      data-theme={DEFAULT_THEME_ID}
+      data-font={DEFAULT_FONT_ID}
+      className={fontVariables}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: build-time constant */}
+        <style dangerouslySetInnerHTML={{ __html: APPEARANCE_CSS }} />
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: build-time constant */}
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
+      </head>
       <body className="antialiased">{children}</body>
     </html>
   );

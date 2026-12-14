@@ -1,4 +1,8 @@
 import { Github, Linkedin, Mail } from "lucide-react";
+import {
+  FontButton,
+  ThemeButton,
+} from "@/components/appearance/AppearanceButtons";
 import { navLinks } from "@/data/nav";
 import { cn } from "@/utils/cn";
 
@@ -104,13 +108,22 @@ export default function Footer() {
             <span>© {currentYear} Harry Greentree. All rights reserved.</span>
             <span className="code-comment">{" */"}</span>
           </p>
-          <p className="text-text-muted">
-            <span className="code-comment">{"// "}</span>
-            <span className="text-foreground">Made with </span>
-            <span className="text-green">Next.js</span>
-            <span className="text-foreground"> + </span>
-            <span className="text-blue">TailwindCSS</span>
-          </p>
+          <div className="flex flex-col gap-1 md:items-end">
+            <p className="text-text-muted">
+              <span className="code-comment">{"// "}</span>
+              <span className="text-foreground">Made with </span>
+              <span className="text-green">Next.js</span>
+              <span className="text-foreground"> + </span>
+              <span className="text-blue">TailwindCSS</span>
+            </p>
+            <div className="-mx-(--space-xs) flex flex-wrap items-center gap-x-(--space-s) md:justify-end">
+              <p className="hidden px-(--space-xs) text-text-muted md:block">
+                esc or ctrl + shift + p — command line
+              </p>
+              <FontButton />
+              <ThemeButton />
+            </div>
+          </div>
         </div>
       </div>
     </footer>

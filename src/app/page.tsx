@@ -1,4 +1,5 @@
 import About from "@/components/About";
+import CommandLine from "@/components/appearance/CommandLine";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
@@ -16,6 +17,7 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
+      <CommandLine />
     </div>
   );
 }
