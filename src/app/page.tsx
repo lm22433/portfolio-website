@@ -4,10 +4,12 @@ import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import Navbar from "@/components/Navbar";
 import Projects from "@/components/Projects";
+import { getGitInfo } from "@/utils/gitInfo";
 
 export default function Home() {
+  const { branch, hash } = getGitInfo();
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen pb-7">
       <Navbar />
       <main>
         <Hero />
@@ -15,7 +17,7 @@ export default function Home() {
         <Projects />
         <Contact />
       </main>
-      <Footer />
+      <Footer branch={branch} hash={hash} />
     </div>
   );
 }
