@@ -4,6 +4,35 @@ import IDEWindow from "./IDEWindow";
 import SectionHeading from "./SectionHeading";
 import TerminalWindow from "./TerminalWindow";
 
+const technologies: Array<[string, string[]]> = [
+  ["Languages", ["C", "C++", "C#", "Java", "Python", "Go", "Rust", "Haskell"]],
+  [
+    "DevOps",
+    [
+      "Git",
+      "Docker",
+      "GitHub Actions",
+      "Microsoft Azure",
+      "Amazon Web Services",
+    ],
+  ],
+  ["HPC", ["OpenMP", "MPI", "CUDA", "OpenCL"]],
+  ["Web", ["HTML", "CSS", "JavaScript", "TypeScript"]],
+  [
+    "Frameworks",
+    [
+      "Spring Boot",
+      "Django",
+      "Express",
+      "NestJS",
+      "React",
+      "Next.js",
+      "Tailwind CSS",
+    ],
+  ],
+  ["Databases", ["PostgreSQL", "MySQL", "MongoDB", "Redis"]],
+];
+
 export default function About() {
   const awards = [
     {
@@ -70,174 +99,77 @@ export default function About() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 mb-12">
           <IDEWindow title="bio.md" accent="var(--color-blue)">
-            <div className="p-6 font-mono text-sm">
-              <div className="space-y-1">
-                <div>
-                  <span className="text-blue">#</span>
-                  <span className="text-foreground"> About Me</span>
-                </div>
-
-                <div className="pl-0">
-                  <span className="text-foreground">
-                    I'm a passionate full-stack developer creating beautiful,
-                    functional, and user-friendly applications. I focus on
-                    performance, accessibility, and developer experience.
-                  </span>
-                </div>
-
-                <div className="mt-2">
-                  <span className="text-blue">##</span>
-                  <span className="text-foreground"> Focus</span>
-                </div>
-
-                <div>
-                  <span className="text-blue">-</span>
-                  <span className="text-foreground">
-                    {" "}
-                    Building modern web applications
-                  </span>
-                </div>
-                <div>
-                  <span className="text-blue">-</span>
-                  <span className="text-foreground">
-                    {" "}
-                    Performance, scalability, and great UX
-                  </span>
-                </div>
-                <div>
-                  <span className="text-blue">-</span>
-                  <span className="text-foreground">
-                    {" "}
-                    Collaboration, mentorship, and clear communication
-                  </span>
-                </div>
-
-                <div className="mt-2">
-                  <span className="text-foreground">Current stack: </span>
-                  <span className="code-bracket">`</span>
-                  <span className="code-string">Next.js</span>
-                  <span className="code-bracket">`</span>
-                  <span className="text-foreground">, </span>
-                  <span className="code-bracket">`</span>
-                  <span className="code-string">TypeScript</span>
-                  <span className="code-bracket">`</span>
-                  <span className="text-foreground">, </span>
-                  <span className="code-bracket">`</span>
-                  <span className="code-string">Tailwind CSS</span>
-                  <span className="code-bracket">`</span>
-                </div>
+            <div className="p-5 sm:p-6 text-sm leading-relaxed space-y-4">
+              <p>
+                <span className="text-blue"># </span>
+                About Me
+              </p>
+              <p>
+                I'm a Graduate Software Engineer in the Software Infrastructure
+                (DevOps) team at Graphcore. I graduated from the University of
+                Bristol in July 2026 with a First Class MEng in Computer
+                Science.
+              </p>
+              <div>
+                <p className="mb-1">
+                  <span className="text-blue">## </span>
+                  Focus
+                </p>
+                <ul className="space-y-1">
+                  {[
+                    "Software infrastructure and DevOps",
+                    "High-performance and parallel computing",
+                  ].map((item) => (
+                    <li key={item}>
+                      <span className="text-blue">- </span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </IDEWindow>
 
-          <IDEWindow title="technologies.ts" accent="var(--color-pink)">
-            <div className="p-6 font-mono text-sm">
-              <div className="space-y-1">
-                <div className="mb-2">
-                  <span className="code-comment">{"/* "}</span>
-                  <span className="code-comment">
-                    Proficient across a broad range of software tools,
-                    frameworks, and programming languages
-                  </span>
-                  <span className="code-comment">{" */"}</span>
-                </div>
-                <div>
-                  <span className="code-keyword">const</span>
-                  <span className="text-foreground"> technologies </span>
-                  <span className="code-bracket">=</span>
-                  <span className="text-foreground"> </span>
-                  <span className="code-bracket">{`{`}</span>
-                </div>
-
-                <div className="pl-4 space-y-1">
-                  <div>
-                    <span className="code-string">"Programming Languages"</span>
-                    <span className="code-bracket">:</span>
-                    <span className="text-foreground"> [</span>
-                    <span className="code-string">"C"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string"> "C++"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string"> "C#"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string"> "Java"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string"> "Python"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string"> "Go"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string"> "Rust"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string"> "Haskell"</span>
-                    <span className="text-foreground">]</span>
-                    <span className="code-bracket">,</span>
-                  </div>
-                  <div>
-                    <span className="code-string">"Web Development"</span>
-                    <span className="code-bracket">:</span>
-                    <span className="text-foreground"> [</span>
-                    <span className="code-string">"HTML"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string"> "CSS"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string"> "JavaScript"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string"> "TypeScript"</span>
-                    <span className="text-foreground">]</span>
-                    <span className="code-bracket">,</span>
-                  </div>
-                  <div>
-                    <span className="code-string">"Frameworks"</span>
-                    <span className="code-bracket">:</span>
-                    <span className="text-foreground"> [</span>
-                    <span className="code-string">"Spring Boot"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string">" React"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string"> "Next.js"</span>
-                    <span className="text-foreground">]</span>
-                    <span className="code-bracket">,</span>
-                  </div>
-                  <div>
-                    <span className="code-string">"Databases"</span>
-                    <span className="code-bracket">:</span>
-                    <span className="text-foreground"> [</span>
-                    <span className="code-string">"PostgreSQL"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string"> "MySQL"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string"> "MongoDB"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string"> "Redis"</span>
-                    <span className="text-foreground">]</span>
-                    <span className="code-bracket">,</span>
-                  </div>
-                  <div>
-                    <span className="code-string">
-                      "DevOps & Containerisation"
-                    </span>
-                    <span className="code-bracket">:</span>
-                    <span className="text-foreground"> [</span>
-                    <span className="code-string">"Git"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string"> "Docker"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string"> "Microsoft Azure"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string"> "Amazon Web Services"</span>
-                    <span className="code-bracket">,</span>
-                    <span className="code-string"> "GitHub Actions"</span>
-                    <span className="text-foreground">]</span>
-                  </div>
-                </div>
-
-                <div>
-                  <span className="code-bracket">{`}`}</span>
-                  <span className="code-bracket">;</span>
-                </div>
-              </div>
+          <TerminalWindow title="bash">
+            <div className="terminal-line">
+              <span className="terminal-prompt">$</span>
+              <span className="terminal-command">neofetch</span>
             </div>
-          </IDEWindow>
+            <div className="mt-3 font-bold">
+              <span className="text-green">harry</span>
+              <span className="text-foreground">@</span>
+              <span className="text-blue">portfolio-website</span>
+            </div>
+            <div aria-hidden="true" className="text-text-muted">
+              -----------------------
+            </div>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+              {technologies.map(([category, items]) => (
+                <div key={category} className="contents">
+                  <dt className="font-bold text-yellow">{category}:</dt>
+                  <dd className="text-foreground">{items.join(", ")}</dd>
+                </div>
+              ))}
+            </dl>
+            <div aria-hidden="true" className="mt-3 flex">
+              {[
+                "bg-background-selection",
+                "bg-pink",
+                "bg-green",
+                "bg-yellow",
+                "bg-blue",
+                "bg-purple",
+                "bg-orange",
+                "bg-foreground",
+              ].map((colour) => (
+                <span key={colour} className={`h-4 w-6 ${colour}`} />
+              ))}
+            </div>
+            <div className="terminal-line mt-3">
+              <span className="terminal-prompt">$</span>
+              <span className="terminal-cursor" />
+            </div>
+          </TerminalWindow>
         </div>
 
         <SectionHeading
